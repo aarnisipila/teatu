@@ -22,14 +22,14 @@
     <button class="icon-btn" id="btnRedo" title="Tee uudelleen" aria-label="Tee uudelleen">
       <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
     </button>
-    <button class="icon-btn" id="btnImage" title="Lataa taustakuva" aria-label="Lataa taustakuva">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>
+    <button class="icon-btn" id="btnPresent" title="Esitystila asiakkaalle" aria-label="Esitystila">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 20h8"/><path d="m10 7.5 4.5 2.5-4.5 2.5z"/></svg>
     </button>
     <button class="icon-btn toggle on" id="btnObstacles" title="Esteet päällä / pois" aria-label="Esteet päällä / pois">
       <svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg>
       <span class="badge">ON</span>
     </button>
-    <button class="icon-btn" id="btnSummary" title="Yhteenveto" aria-label="Yhteenveto">
+    <button class="icon-btn" id="btnSummary" title="Projekti, tallennus ja tarjous" aria-label="Projekti ja tarjous">
       <svg viewBox="0 0 24 24"><path d="M18 4H6l6 8-6 8h12"/></svg>
     </button>
   </header>
@@ -79,6 +79,15 @@
       <div id="sheetBody"></div>
     </section>
 
+    <div id="presentUi">
+      <div id="legend"></div>
+      <div id="presentButtons">
+        <button class="pill-btn" id="btnPresentCoverage" aria-label="Katvealueet">Katvealueet</button>
+        <button class="pill-btn primary" id="btnPresentExit" aria-label="Lopeta esitys">✕ Lopeta</button>
+      </div>
+      <div id="presentHint">Napauta kameraa nähdäksesi, miltä kuva näyttää.</div>
+    </div>
+
     <div id="toast" class="hidden"></div>
   </main>
 
@@ -98,6 +107,12 @@
     <button class="tool" data-tool="cable">
       <svg viewBox="0 0 24 24"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/></svg><span>Kaapeli</span>
     </button>
+    <button class="tool" data-tool="zone">
+      <svg viewBox="0 0 24 24"><path d="M4 7 10 4l10 4-2 11-12 1z" stroke-dasharray="3 2.5"/><path d="M9 12l2 2 4-4"/></svg><span>Alue</span>
+    </button>
+    <button class="tool" data-tool="note">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-6-5.5-6-11a6 6 0 0 1 12 0c0 5.5-6 11-6 11z"/><circle cx="12" cy="10" r="2.2"/></svg><span>Merkintä</span>
+    </button>
     <button class="tool" data-tool="measure">
       <svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Mittaa</span>
     </button>
@@ -109,6 +124,7 @@
   <div id="modalBackdrop" class="hidden">
     <div id="modal" role="dialog" aria-modal="true">
       <div id="modalTitle"></div>
+      <div id="modalTabs"></div>
       <div id="modalBody"></div>
       <div id="modalButtons"></div>
     </div>

@@ -23,6 +23,21 @@ Jokainen käännös allekirjoitetaan samalla kiinteällä avaimella (`keystore/`
 - **Mittanauha, yhteenveto, tallennus ja vienti:** suunnitelma tallennetaan `.json`-tiedostoon taustakuvineen (base64). Kuvan voi viedä `.png`-tiedostona ja laiteluettelon `.csv`-tiedostona (puolipiste-erotin, toimii Excelissä).
 - Lisäksi: automaattitallennus, kumoa ja tee uudelleen, tumma teema ja suomenkielinen käyttöliittymä.
 
+### Myyntiä tukevat ominaisuudet
+
+- **Valvottavat alueet ja katvealueet:** piirrä Alue-työkalulla piha, pysäköintialue tai muu valvottava alue. Sovellus laskee peittoprosentin ja tunnistusvyöhykkeen peiton. Katvealueet näkyvät punaisena, eikä rakennusten sisäpuolta lasketa mukaan.
+- **Asennuskorkeus ja kallistus:** kameran alle jäävä katve lasketaan ja piirretään kartalle. Automaattinen kallistus kohdistaa kuvan yläreunan kantaman päähän.
+- **"Miltä kuva näyttää" -simulaatio:** henkilö ja rekisterikilpi esitetään kameran todellisella pikselitiheydellä valitulla etäisyydellä (DORI, IEC 62676-4). Lämpökameralle näytetään oma lämpökuvanäkymä.
+- **Tallennuslaskuri:** koodekki, kuvanopeus, jatkuva tai liiketallennus ja säilytysaika. Laskuri antaa levytilan tarpeen, levysuosituksen ja saavutettavan tallennusajan.
+- **Tarjouslaskelma:** laitteet, tallennuslevy, kaapelit, tarvikkeet, asennustyö, käyttöönotto, matkakulut, lisärivit, alennus ja ALV 25,5 %. Mukana on kotitalousvähennysarvio (2026–27: 40 %, omavastuu 150 €, enintään 2 100 €).
+- **Tuotekirjasto ja hinnasto:** omat kamera-, NVR- ja kytkinmallit hintoineen. Ne ovat yhteisiä kaikille projekteille.
+- **Asiakas- ja yritystiedot** sekä tarjousnumero, voimassaolo, saateteksti ja tarjousehdot.
+- **Asiakkaan allekirjoitus** suoraan näytölle.
+- **PDF-tarjous / raportti:** sisältää kansilehden, suunnitelmakuvan, peiton, kameraluettelon, kuvatarkkuusesimerkit, tallennuksen, hinnat, ehdot ja allekirjoituksen. Raportti luodaan Androidin tulostuspalvelulla valitsemalla "Tallenna PDF-muodossa".
+- **Esitystila asiakkaalle:** selkeä näkymä selitteineen. Kameraa napauttamalla näkyy kuvan tarkkuus.
+- **Jakaminen:** projektin, kuvan, CSV:n ja raportin voi lähettää suoraan sähköpostiin, WhatsAppiin tai Driveen.
+- **Merkinnät:** tekstimerkinnät kartalle, esimerkiksi Pääovi tai Autokatos.
+
 ## Rakenne
 
 ```
@@ -32,10 +47,11 @@ gradle.properties
 keystore/                            kiinteä allekirjoitusavain tekstimuodossa (base64)
 app/build.gradle                     sovellusmoduuli (minSdk 24, targetSdk 35)
 app/src/main/AndroidManifest.xml
-app/src/main/java/fi/kamerasuunnittelija/MainActivity.java   natiivikuori (WebView, tiedostojen avaus ja tallennus)
+app/src/main/java/fi/kamerasuunnittelija/MainActivity.java   natiivikuori (WebView, tiedostot, PDF-tulostus, jakaminen)
+app/src/main/java/fi/kamerasuunnittelija/ShareProvider.java  tiedostojen jako muille sovelluksille
 app/src/main/assets/www/index.html   käyttöliittymä
 app/src/main/assets/www/style.css
-app/src/main/assets/www/app.js       sovelluslogiikka (Canvas-piirto, raycasting, laskenta, vienti)
+app/src/main/assets/www/app.js       sovelluslogiikka (piirto, raycasting, peitto, simulaatio, tarjous, raportti)
 app/src/main/res/                    ikoni, teema ja tekstit
 ```
 

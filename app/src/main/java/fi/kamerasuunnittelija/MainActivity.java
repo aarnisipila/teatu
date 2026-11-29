@@ -3,12 +3,17 @@ package fi.kamerasuunnittelija;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Insets;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
 import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
@@ -57,6 +62,7 @@ public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private byte[] pendingSaveBytes;
     private String pendingSaveName;
+    private WebView printWebView;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -239,6 +245,79 @@ public class MainActivity extends Activity {
         });
     }
 
+    /** Kirjoittaa tiedoston välimuistiin ja avaa Androidin jakovalikon (sähköposti, WhatsApp, Drive …). */
+    private void shareBytes(String fileName, String mimeType, byte[] bytes) {
+        runOnUiThread(() -> {
+            try {
+                String safe = (fileName == null || fileName.isEmpty() ? "tiedosto" : fileName)
+                        .replaceAll("[\\\\/:*?\"<>|]", "_");
+                File dir = ShareProvider.shareDir(MainActivity.this);
+                File[] old = dir.listFiles();
+                long limit = System.currentTimeMillis() - 30L * 60L * 1000L;
+                if (old != null) {
+                    for (File f : old) {
+                        if (f.lastModified() < limit) {
+                            //noinspection ResultOfMethodCallIgnored
+                            f.delete();
+                        }
+                    }
+                }
+                File out = new File(dir, safe);
+                try (FileOutputStream fos = new FileOutputStream(out)) {
+                    fos.write(bytes);
+                }
+                Uri uri = Uri.parse("content://" + ShareProvider.AUTHORITY + "/" + Uri.encode(safe));
+                Intent send = new Intent(Intent.ACTION_SEND);
+                send.setType(mimeType == null || mimeType.isEmpty() ? "application/octet-stream" : mimeType);
+                send.putExtra(Intent.EXTRA_STREAM, uri);
+                send.putExtra(Intent.EXTRA_SUBJECT, safe);
+                send.setClipData(ClipData.newRawUri(safe, uri));
+                send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                startActivity(Intent.createChooser(send, "Jaa tiedosto"));
+            } catch (Exception e) {
+                notifySave(false, "Jakaminen epäonnistui: " + e.getMessage());
+            }
+        });
+    }
+
+    /** Tulostaa HTML-raportin Androidin tulostuspalvelulla (valittavissa "Tallenna PDF-muodossa"). */
+    private void printHtml(String html, String jobName) {
+        runOnUiThread(() -> {
+            WebView pv = new WebView(MainActivity.this);
+            pv.getSettings().setJavaScriptEnabled(false);
+            pv.setWebViewClient(new WebViewClient() {
+                private boolean started = false;
+
+                @Override
+                public void onPageFinished(WebView view, String url) {
+                    if (started) {
+                        return;
+                    }
+                    started = true;
+                    PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
+                    if (pm == null) {
+                        notifySave(false, "Tulostuspalvelua ei ole saatavilla");
+                        return;
+                    }
+                    String name = jobName == null || jobName.isEmpty() ? "Kamerasuunnitelma" : jobName;
+                    PrintDocumentAdapter adapter = view.createPrintDocumentAdapter(name);
+                    PrintAttributes attrs = new PrintAttributes.Builder()
+                            .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                            .setColorMode(PrintAttributes.COLOR_MODE_COLOR)
+                            .build();
+                    try {
+                        pm.print(name, adapter, attrs);
+                    } catch (Exception e) {
+                        notifySave(false, "Tulostus epäonnistui: " + e.getMessage());
+                    }
+                }
+            });
+            printWebView = pv;
+            pv.loadDataWithBaseURL("https://" + ASSET_HOST + "/www/", html == null ? "" : html,
+                    "text/html", "UTF-8", null);
+        });
+    }
+
     private static String sanitizeKey(String key) {
         if (key == null) {
             return "default";
@@ -365,6 +444,25 @@ public class MainActivity extends Activity {
             } catch (IllegalArgumentException e) {
                 runOnUiThread(() -> notifySave(false, "Virheellinen tiedostodata"));
             }
+        }
+
+        @JavascriptInterface
+        public void shareText(String fileName, String mimeType, String text) {
+            shareBytes(fileName, mimeType, text == null ? new byte[0] : text.getBytes(StandardCharsets.UTF_8));
+        }
+
+        @JavascriptInterface
+        public void shareBase64(String fileName, String mimeType, String base64) {
+            try {
+                shareBytes(fileName, mimeType, Base64.decode(base64, Base64.DEFAULT));
+            } catch (IllegalArgumentException e) {
+                runOnUiThread(() -> notifySave(false, "Virheellinen tiedostodata"));
+            }
+        }
+
+        @JavascriptInterface
+        public void printHtml(String html, String jobName) {
+            MainActivity.this.printHtml(html, jobName);
         }
 
         @JavascriptInterface
