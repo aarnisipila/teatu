@@ -1,0 +1,67 @@
+plugins {
+    id 'com.android.application'
+}
+
+// Kiinteä allekirjoitusavain on tallennettu tekstimuodossa (base64), jotta
+// jokainen GitHub Actions -käännös allekirjoitetaan samalla avaimella ja uusi
+// versio voidaan asentaa vanhan päälle ilman poistoa.
+def keystoreB64 = rootProject.file('keystore/kamerasuunnittelija-debug.jks.b64')
+def signingKeystore = new File(rootProject.projectDir, 'build/signing/kamerasuunnittelija-debug.jks')
+if (keystoreB64.exists()) {
+    byte[] decoded = java.util.Base64.mimeDecoder.decode(keystoreB64.getText('UTF-8').trim())
+    signingKeystore.parentFile.mkdirs()
+    if (!signingKeystore.exists() || !Arrays.equals(signingKeystore.bytes, decoded)) {
+        signingKeystore.bytes = decoded
+    }
+}
+
+def ciRunNumber = System.getenv('GITHUB_RUN_NUMBER')
+def appVersionCode = ciRunNumber != null ? (ciRunNumber.toInteger() + 1) : 1
+
+android {
+    namespace 'fi.kamerasuunnittelija'
+    compileSdk 35
+    buildToolsVersion '35.0.0'
+
+    defaultConfig {
+        applicationId 'fi.kamerasuunnittelija'
+        minSdk 24
+        targetSdk 35
+        versionCode appVersionCode
+        versionName "1.0.${appVersionCode}"
+    }
+
+    signingConfigs {
+        fixedKey {
+            storeFile signingKeystore
+            storePassword 'android'
+            keyAlias 'kamerasuunnittelija'
+            keyPassword 'android'
+        }
+    }
+
+    buildTypes {
+        debug {
+            if (keystoreB64.exists()) {
+                signingConfig signingConfigs.fixedKey
+            }
+        }
+        release {
+            minifyEnabled false
+            if (keystoreB64.exists()) {
+                signingConfig signingConfigs.fixedKey
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    applicationVariants.all { variant ->
+        variant.outputs.all {
+            outputFileName = "Kamerasuunnittelija-${variant.versionName}-${variant.buildType.name}.apk"
+        }
+    }
+}

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Näkökenttäsektori -->
+    <path
+        android:fillColor="#553B82F6"
+        android:strokeColor="#FF60A5FA"
+        android:strokeWidth="1.5"
+        android:pathData="M40,64 L80,40 A46,46 0 0,1 80,88 Z" />
+    <!-- Kameran runko -->
+    <path
+        android:fillColor="#FFE5E7EB"
+        android:pathData="M26,56 L50,56 Q54,56 54,60 L54,68 Q54,72 50,72 L26,72 Q22,72 22,68 L22,60 Q22,56 26,56 Z" />
+    <!-- Linssi -->
+    <path
+        android:fillColor="#FF0F172A"
+        android:pathData="M47,64 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <!-- Kiinnitys -->
+    <path
+        android:fillColor="#FF94A3B8"
+        android:pathData="M30,72 L36,72 L36,82 L30,82 Z M24,82 L42,82 L42,86 L24,86 Z" />
+</vector>

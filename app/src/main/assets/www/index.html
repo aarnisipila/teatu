@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#151c24">
+  <title>Kamerasuunnittelija</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="topbar">
+    <button class="icon-btn" id="btnMenu" title="Valikko" aria-label="Valikko">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div id="titleBox">
+      <div id="projectTitle">Uusi suunnitelma</div>
+      <div id="projectStats">0 kameraa · 0 m · 0 W</div>
+    </div>
+    <button class="icon-btn" id="btnUndo" title="Kumoa" aria-label="Kumoa">
+      <svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <button class="icon-btn" id="btnRedo" title="Tee uudelleen" aria-label="Tee uudelleen">
+      <svg viewBox="0 0 24 24"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/></svg>
+    </button>
+    <button class="icon-btn" id="btnImage" title="Lataa taustakuva" aria-label="Lataa taustakuva">
+      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 17-5-5-9 8"/></svg>
+    </button>
+    <button class="icon-btn toggle on" id="btnObstacles" title="Esteet päällä / pois" aria-label="Esteet päällä / pois">
+      <svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M3 21h18"/><path d="M9 21v-7h6v7"/></svg>
+      <span class="badge">ON</span>
+    </button>
+    <button class="icon-btn" id="btnSummary" title="Yhteenveto" aria-label="Yhteenveto">
+      <svg viewBox="0 0 24 24"><path d="M18 4H6l6 8-6 8h12"/></svg>
+    </button>
+  </header>
+
+  <main id="stage">
+    <canvas id="map"></canvas>
+
+    <div id="hint" class="hidden">
+      <div id="hintText"></div>
+      <div id="hintActions">
+        <button class="chip" id="draftUndo">Kumoa piste</button>
+        <button class="chip primary" id="draftDone">Valmis</button>
+        <button class="chip" id="draftCancel">Peruuta</button>
+      </div>
+    </div>
+
+    <div id="zoomBox">
+      <button class="round-btn" id="btnZoomIn" aria-label="Lähennä">+</button>
+      <button class="round-btn" id="btnZoomOut" aria-label="Loitonna">−</button>
+      <button class="round-btn" id="btnFit" aria-label="Sovita näkymä">
+        <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+      </button>
+    </div>
+
+    <div id="emptyState" class="hidden">
+      <div class="empty-card">
+        <svg viewBox="0 0 24 24" class="empty-icon"><path d="M3 7h11a2 2 0 0 1 2 2v1l5-3v10l-5-3v1a2 2 0 0 1-2 2H3z"/></svg>
+        <h2>Kamerasuunnittelija</h2>
+        <p>Lataa kiinteistön pohjakuva tai ilmakuva (esim. karttapalvelun kuvakaappaus) ja suunnittele kamerat, näkökentät ja kaapeloinnit sen päälle.</p>
+        <button class="btn primary" id="emptyLoadImage">Lataa taustakuva</button>
+        <button class="btn" id="emptyOpenProject">Avaa projekti (.json)</button>
+        <button class="btn ghost" id="emptyBlank">Aloita ilman kuvaa</button>
+      </div>
+    </div>
+
+    <section id="sheet" aria-live="polite">
+      <div id="sheetHeader">
+        <div class="grabber"></div>
+        <div id="sheetTitle">Ominaisuudet</div>
+        <button class="icon-btn small" id="sheetCollapse" aria-label="Pienennä">
+          <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button class="icon-btn small" id="sheetClose" aria-label="Sulje">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div id="sheetBody"></div>
+    </section>
+
+    <div id="toast" class="hidden"></div>
+  </main>
+
+  <nav id="toolbar">
+    <button class="tool active" data-tool="select">
+      <svg viewBox="0 0 24 24"><path d="M5 3l14 7-6 2-2 6z"/></svg><span>Valitse</span>
+    </button>
+    <button class="tool" data-tool="camera">
+      <svg viewBox="0 0 24 24"><path d="M3 7h11a2 2 0 0 1 2 2v1l5-3v10l-5-3v1a2 2 0 0 1-2 2H3z"/></svg><span>Kamera</span>
+    </button>
+    <button class="tool" data-tool="nvr">
+      <svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h.01M11 10h.01M15 14h2"/></svg><span>NVR</span>
+    </button>
+    <button class="tool" data-tool="wall">
+      <svg viewBox="0 0 24 24"><path d="M4 20V8l8-4 8 4v12"/><path d="M4 12h16M4 16h16M12 12v4M8 16v4M16 16v4M8 8v4M16 8v4"/></svg><span>Este</span>
+    </button>
+    <button class="tool" data-tool="cable">
+      <svg viewBox="0 0 24 24"><path d="M4 18c4 0 4-12 8-12s4 12 8 12"/><circle cx="4" cy="18" r="1.5"/><circle cx="20" cy="18" r="1.5"/></svg><span>Kaapeli</span>
+    </button>
+    <button class="tool" data-tool="measure">
+      <svg viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21z"/><path d="M7 13l2 2M10 10l2 2M13 7l2 2"/></svg><span>Mittaa</span>
+    </button>
+    <button class="tool" data-tool="scale">
+      <svg viewBox="0 0 24 24"><path d="M3 12h18"/><path d="M3 8v8M21 8v8M12 10v4"/></svg><span>Mittakaava</span>
+    </button>
+  </nav>
+
+  <div id="modalBackdrop" class="hidden">
+    <div id="modal" role="dialog" aria-modal="true">
+      <div id="modalTitle"></div>
+      <div id="modalBody"></div>
+      <div id="modalButtons"></div>
+    </div>
+  </div>
+
+  <input type="file" id="fileImage" accept="image/png,image/jpeg,image/webp" hidden>
+  <input type="file" id="fileProject" accept=".json,application/json" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>
